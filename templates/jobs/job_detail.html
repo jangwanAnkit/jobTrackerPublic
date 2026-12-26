@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} @ {{ job.company }} — JobTracker{% endblock %}
+{% block content %}
+<div class="job-detail">
+    <a href="{% url 'job_list' %}" class="job-detail-link">&larr; BACK</a>
+
+    <div class="job-header">
+        <h1>{{ job.title|upper }} @ {{ job.company|upper }}</h1>
+        <a href="{% url 'job_edit' pk=job.pk %}" class="job-detail-link">[EDIT]</a>
+    </div>
+
+    <div class="job-meta">
+        <span class="status status-{{ job.status }}">{{ job.get_status_display|upper }}</span>
+        {% if job.source %}<span>SRC: {{ job.source|upper }}</span>{% endif %}
+        <span>PRI: {% for i in "12345" %}{% if forloop.counter <= job.priority %}█{% else %}░{% endif %}{% endfor %}</span>
+    </div>
+
+    <div class="job-info">
+        <dl>
+        {% if job.location %}<dt>LOCATION</dt><dd>{{ job.location }}</dd>{% endif %}
+        {% if job.salary_range %}<dt>SALARY</dt><dd>{{ job.salary_range }}</dd>{% endif %}
+        {% if job.applied_at %}<dt>APPLIED</dt><dd><time class="local-time" data-utc="{{ job.applied_at|date:'c' }}">{{ job.applied_at|date:"Y-m-d H:i" }}</time></dd>{% endif %}
+        <dt>LAST ACTIVITY</dt><dd><time class="local-time" data-utc="{{ job.last_activity_at|date:'c' }}">{{ job.last_activity_at|date:"Y-m-d H:i" }}</time></dd>
+        {% if job.source_url %}<dt>URL</dt><dd><a href="{{ job.source_url }}">{{ job.source_url }}</a></dd>{% endif %}
+        </dl>
+    </div>
+
+    {% if job.tags.all %}
+    <div class="job-tags">
+        <div class="section-header">TAGS</div>
+        {% for tag in job.tags.all %}
+        <span class="status status-saved">{{ tag.name|upper }}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if job.notes %}
+    <div class="job-notes">
+        <div class="section-header">NOTES</div>
+        <div class="notes-content">{{ job.notes|escape|urlize|linebreaksbr }}</div>
+    </div>
+    {% endif %}
+
+    {% if job.contacts.all %}
+    <div class="job-contacts">
+        <div class="section-header">CONTACTS</div>
+        {% for contact in job.contacts.all %}
+        <div>{{ contact.name }} — {{ contact.role }} — {{ contact.email }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="section-header">ACTIVITY</div>
+
+    <form hx-post="{% url 'job_add_note' pk=job.pk %}" hx-target="#activity-list" hx-swap="innerHTML" class="note-form">
+        {% csrf_token %}
+        <div class="form-field">
+            <label for="description">ADD NOTE</label>
+            <textarea name="description" id="description" rows="2"></textarea>
+        </div>
+        <button type="submit">ADD NOTE</button>
+    </form>
+
+    <div id="activity-list">
+        {% include "jobs/partials/activity_list.html" with activities=job.activities.all %}
+    </div>
+</div>
+{% endblock %}

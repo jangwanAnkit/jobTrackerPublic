@@ -1,0 +1,11 @@
+{% for activity in activities %}
+<div class="activity-item">
+    <div class="activity-header">
+        <span class="activity-date"><time class="local-time" data-utc="{{ activity.created_at|date:'c' }}">{{ activity.created_at|date:"Y-m-d H:i" }}</time></span>
+        <span class="activity-type type-{{ activity.activity_type }}">{{ activity.get_type_display|upper }}</span>
+    </div>
+    <div class="activity-description">{{ activity.description|escape|urlize|linebreaksbr }}</div>
+</div>
+{% empty %}
+<div class="activity-item">NO ACTIVITY YET</div>
+{% endfor %}

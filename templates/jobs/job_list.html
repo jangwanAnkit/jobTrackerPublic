@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}List — JobTracker{% endblock %}
+
+{% block content %}
+<div class="filters">
+    <select name="status" hx-get="{% url 'job_list' %}" hx-target="#job-table" hx-push-url="true" hx-include=".filters [name]">
+        <option value="">ALL STATUS</option>
+        {% for value, label in statuses %}
+        <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label|upper }}</option>
+        {% endfor %}
+    </select>
+    <select name="source" hx-get="{% url 'job_list' %}" hx-target="#job-table" hx-push-url="true" hx-include=".filters [name]">
+        <option value="">ALL SOURCES</option>
+        {% for src in sources %}
+        <option value="{{ src.name }}" {% if current_source == src.name %}selected{% endif %}>{{ src.name|upper }}</option>
+        {% endfor %}
+    </select>
+    <input type="search" name="q" value="{{ current_q }}" placeholder="SEARCH..." hx-get="{% url 'job_list' %}" hx-target="#job-table" hx-push-url="true" hx-trigger="keyup changed delay:300ms" hx-include=".filters [name]">
+</div>
+<div id="job-table">
+    {% include "jobs/partials/job_table.html" %}
+</div>
+
+<script>
+document.addEventListener('click', function (e) {
+    if (e.target.tagName === 'TH' && e.target.closest('#job-table')) {
+        const th = e.target;
+        const table = th.closest('table');
+        const tbody = table.querySelector('tbody');
+        const idx = Array.from(th.parentNode.children).indexOf(th);
+        const asc = th.dataset.sort = th.dataset.sort === 'asc' ? 'desc' : 'asc';
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+        rows.sort((a, b) => {
+            let v1 = a.children[idx].textContent.trim();
+            let v2 = b.children[idx].textContent.trim();
+            if (v1.includes('█')) v1 = (v1.match(/█/g) || []).length;
+            if (v2.includes('█')) v2 = (v2.match(/█/g) || []).length;
+            return !isNaN(v1) && !isNaN(v2) ? v1 - v2 : v1.toString().localeCompare(v2);
+        });
+        if (asc === 'desc') rows.reverse();
+        tbody.append(...rows);
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,5 @@
+<a href="{% url 'job_detail' pk=job.pk %}" class="kanban-card" data-job-id="{{ job.id }}">
+    <div class="card-title">{{ job.title }}</div>
+    <div class="card-company">{{ job.company }}</div>
+    <div class="card-meta">{{ job.source }}{% if job.updated_at %} · {{ job.updated_at|timesince }} ago{% endif %}</div>
+</a>

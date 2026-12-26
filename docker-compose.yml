@@ -1,0 +1,9 @@
+# Coolify-managed Docker Compose — db/redis are shared Coolify services
+services:
+  web:
+    build: .
+    command: gunicorn --bind 0.0.0.0:8000 --workers 6 --threads 2 --timeout 120 config.wsgi:application
+    volumes:
+      - .:/app
+    env_file:
+      - .env

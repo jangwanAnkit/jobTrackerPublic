@@ -1,0 +1,449 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics — JobTracker{% endblock %}
+
+{% block content %}
+<div class="stats">
+    <div class="stat">
+        <div class="stat-label">APPLICATIONS</div>
+        <div class="stat-value">{{ total }}</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">RESPONSE RATE</div>
+        <div class="stat-value">{{ response_rate }}%</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">INTERVIEW RATE</div>
+        <div class="stat-value">{{ interview_rate }}%</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">GHOST RATE</div>
+        <div class="stat-value">{{ ghost_rate }}%</div>
+    </div>
+</div>
+
+<div class="stats timeframe-stats">
+    <div class="stat">
+        <div class="stat-label">TODAY</div>
+        <div class="stat-value">{{ today_count }}</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">THIS WEEK</div>
+        <div class="stat-value">{{ week_count }}</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">THIS MONTH</div>
+        <div class="stat-value">{{ month_count }}</div>
+    </div>
+</div>
+
+<div class="filter-bar" id="filterBar">
+    <button class="filter-toggle-btn" id="filterToggleBtn" type="button" aria-expanded="false" aria-controls="filterPanel">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Customize View</span>
+        <span class="filter-count" id="filterCount"></span>
+        <svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </button>
+    <div class="filter-panel" id="filterPanel" style="display: none;">
+        <div class="chart-toggles">
+            <!-- Volume Charts -->
+            <div class="toggle-group">
+                <div class="toggle-group-header">Volume</div>
+                
+                <div class="chart-toggle-card">
+                    <div class="toggle-content">
+                        <label class="custom-toggle">
+                            <input type="checkbox" data-chart="weekly" checked>
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-label">Weekly Volume</span>
+                        </label>
+                        <div class="info-icon" data-tooltip="Number of applications submitted per week over the last 8 weeks">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-toggle-card">
+                    <div class="toggle-content">
+                        <label class="custom-toggle">
+                            <input type="checkbox" data-chart="timeline" checked>
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-label">Application Timeline</span>
+                        </label>
+                        <div class="info-icon" data-tooltip="Daily application count over the last 90 days">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Source & Pipeline Charts -->
+            <div class="toggle-group">
+                <div class="toggle-group-header">Sources & Status</div>
+                
+                <div class="chart-toggle-card">
+                    <div class="toggle-content">
+                        <label class="custom-toggle">
+                            <input type="checkbox" data-chart="source" checked>
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-label">Applications by Source</span>
+                        </label>
+                        <div class="info-icon" data-tooltip="Where your applications come from (LinkedIn, referrals, etc.)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-toggle-card">
+                    <div class="toggle-content">
+                        <label class="custom-toggle">
+                            <input type="checkbox" data-chart="pipeline" checked>
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-label">Pipeline Status</span>
+                        </label>
+                        <div class="info-icon" data-tooltip="Current status of all your applications">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Performance Charts -->
+            <div class="toggle-group">
+                <div class="toggle-group-header">Performance</div>
+                
+                <div class="chart-toggle-card">
+                    <div class="toggle-content">
+                        <label class="custom-toggle">
+                            <input type="checkbox" data-chart="response" checked>
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-label">Response Times</span>
+                        </label>
+                        <div class="info-icon" data-tooltip="Average days between application stages">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-toggle-card">
+                    <div class="toggle-content">
+                        <label class="custom-toggle">
+                            <input type="checkbox" data-chart="heatmap" checked>
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-label">Activity Pattern</span>
+                        </label>
+                        <div class="info-icon" data-tooltip="When you typically submit applications (day of week × hour)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chart-toggle-card">
+                    <div class="toggle-content">
+                        <label class="custom-toggle">
+                            <input type="checkbox" data-chart="velocity" checked>
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-label">Application Velocity</span>
+                        </label>
+                        <div class="info-icon" data-tooltip="Your 7-day rolling average application rate">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="charts">
+    <div data-chart-section="weekly">
+        <div class="chart-container">
+            <h3>APPLICATIONS / WEEK</h3>
+            <canvas id="weeklyChart"></canvas>
+        </div>
+    </div>
+    <div data-chart-section="source">
+        <div class="chart-container">
+            <h3>BY SOURCE</h3>
+            <canvas id="sourceChart"></canvas>
+        </div>
+    </div>
+    <div data-chart-section="timeline" style="display: none;">
+        <div class="chart-container">
+            <h3>TIMELINE</h3>
+            <canvas id="timelineChart"></canvas>
+        </div>
+    </div>
+    <div data-chart-section="pipeline" style="display: none;">
+        <div class="chart-container">
+            <h3>PIPELINE</h3>
+            <canvas id="pipelineChart"></canvas>
+        </div>
+    </div>
+    <div data-chart-section="response" style="display: none;">
+        <div class="chart-container">
+            <h3>RESPONSE TIME</h3>
+            <div class="response-stats" id="responseStats"></div>
+        </div>
+    </div>
+    <div data-chart-section="heatmap" style="display: none;">
+        <div class="chart-container">
+            <h3>HEATMAP</h3>
+            <div id="heatmapGrid"></div>
+        </div>
+    </div>
+    <div data-chart-section="velocity" style="display: none;">
+        <div class="chart-container">
+            <h3>VELOCITY</h3>
+            <canvas id="velocityChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    // Existing data
+    var weeksData = {{ weeks_json|safe }};
+    var sourceData = {{ by_source_json|safe }};
+    // New data
+    var timelineData = {{ timeline_json|default:'[]'|safe }};
+    var pipelineData = {{ pipeline_json|default:'[]'|safe }};
+    var responseData = {{ response_times_json|default:'{}'|safe }};
+    var heatmapData = {{ heatmap_json|default:'{}'|safe }};
+    var velocityData = {{ velocity_json|default:'[]'|safe }};
+
+    // Toggle functionality
+    var checkboxes = document.querySelectorAll('.filter-bar input[type="checkbox"]');
+    checkboxes.forEach(function(checkbox) {
+        var chartName = checkbox.getAttribute('data-chart');
+        var section = document.querySelector('[data-chart-section="' + chartName + '"]');
+        if (!section) return;
+        
+        // Load saved preference
+        var saved = localStorage.getItem('chart_' + chartName);
+        if (saved !== null) {
+            checkbox.checked = saved === 'true';
+        }
+        // Apply initial visibility
+        section.style.display = checkbox.checked ? '' : 'none';
+        
+        checkbox.addEventListener('change', function() {
+            section.style.display = this.checked ? '' : 'none';
+            localStorage.setItem('chart_' + chartName, this.checked);
+        });
+    });
+
+    // Collapsible filter bar
+    var filterBtn = document.getElementById('filterToggleBtn');
+    var filterPanel = document.getElementById('filterPanel');
+    var filterCount = document.getElementById('filterCount');
+
+    function updateFilterCount() {
+        var total = document.querySelectorAll('.filter-bar input[type="checkbox"]').length;
+        var checked = document.querySelectorAll('.filter-bar input[type="checkbox"]:checked').length;
+        filterCount.textContent = checked + '/' + total;
+    }
+    updateFilterCount();
+
+    filterBtn.addEventListener('click', function() {
+        var expanded = filterBtn.getAttribute('aria-expanded') === 'true';
+        filterBtn.setAttribute('aria-expanded', !expanded);
+        filterPanel.style.display = expanded ? 'none' : '';
+        filterBtn.classList.toggle('active', !expanded);
+        // Save state
+        localStorage.setItem('filter_expanded', !expanded);
+    });
+
+    // Restore saved state
+    var wasExpanded = localStorage.getItem('filter_expanded') === 'true';
+    if (wasExpanded) {
+        filterBtn.setAttribute('aria-expanded', 'true');
+        filterPanel.style.display = '';
+        filterBtn.classList.add('active');
+    }
+
+    // Update count when toggles change
+    document.querySelectorAll('.filter-bar input[type="checkbox"]').forEach(function(cb) {
+        cb.addEventListener('change', updateFilterCount);
+    });
+
+    // Weekly chart (existing)
+    new Chart(document.getElementById('weeklyChart'), {
+        type: 'bar',
+        data: {
+            labels: weeksData.map(function(w) { return w.label; }),
+            datasets: [{
+                data: weeksData.map(function(w) { return w.count; }),
+                backgroundColor: '#fff',
+            }]
+        },
+        options: {
+            plugins: { 
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        title: function(context) { return weeksData[context[0].dataIndex].tooltip; }
+                    }
+                }
+            },
+            scales: {
+                x: { grid: { display: false } },
+                y: { grid: { display: false }, ticks: { stepSize: 1 } }
+            }
+        }
+    });
+
+    // Source chart (existing)
+    new Chart(document.getElementById('sourceChart'), {
+        type: 'bar',
+        data: {
+            labels: sourceData.map(function(s) { return s.source__name || 'unknown'; }),
+            datasets: [{
+                data: sourceData.map(function(s) { return s.count; }),
+                backgroundColor: '#888',
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false }, ticks: { stepSize: 1 } },
+                y: { grid: { display: false } }
+            }
+        }
+    });
+
+    // Timeline chart (line)
+    if (timelineData.length) {
+        new Chart(document.getElementById('timelineChart'), {
+            type: 'line',
+            data: {
+                labels: timelineData.map(function(t) { return t.label; }),
+                datasets: [{
+                    data: timelineData.map(function(t) { return t.count; }),
+                    borderColor: '#fff',
+                    backgroundColor: 'rgba(255,255,255,0.1)',
+                    tension: 0.1,
+                    fill: true,
+                }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { grid: { display: false }, ticks: { stepSize: 1 } }
+                }
+            }
+        });
+    }
+
+    // Pipeline chart (horizontal bar)
+    if (pipelineData.length) {
+        new Chart(document.getElementById('pipelineChart'), {
+            type: 'bar',
+            data: {
+                labels: pipelineData.map(function(p) { return p.status; }),
+                datasets: [{
+                    data: pipelineData.map(function(p) { return p.count; }),
+                    backgroundColor: '#888',
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { stepSize: 1 } },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+    }
+
+    // Response time stats
+    var responseStats = document.getElementById('responseStats');
+    if (responseStats && Object.keys(responseData).length) {
+        var html = '';
+        for (var stage in responseData) {
+            html += '<div class="stat"><div class="stat-label">' + stage.toUpperCase() + '</div><div class="stat-value">' + responseData[stage] + ' days</div></div>';
+        }
+        responseStats.innerHTML = html;
+        responseStats.className = 'stats';
+    }
+
+    // Heatmap grid
+    var heatmapGrid = document.getElementById('heatmapGrid');
+    if (heatmapGrid && Object.keys(heatmapData).length) {
+        var html = '<div class="heatmap-container">';
+        // Assuming heatmapData is { day: { hour: count } }
+        var days = Object.keys(heatmapData).sort();
+        days.forEach(function(day) {
+            html += '<div class="heatmap-day"><div class="day-label">' + day + '</div>';
+            var hours = heatmapData[day];
+            for (var hour = 0; hour < 24; hour++) {
+                var count = hours[hour] || 0;
+                var opacity = count > 0 ? Math.min(0.1 + count * 0.1, 1) : 0;
+                html += '<div class="heatmap-hour" style="background: rgba(255,255,255,' + opacity + ');" title="' + day + ' ' + hour + ':00 - ' + count + ' applications"></div>';
+            }
+            html += '</div>';
+        });
+        html += '</div>';
+        heatmapGrid.innerHTML = html;
+    }
+
+    // Velocity chart (line)
+    if (velocityData.length) {
+        new Chart(document.getElementById('velocityChart'), {
+            type: 'line',
+            data: {
+                labels: velocityData.map(function(v) { return v.label; }),
+                datasets: [{
+                    data: velocityData.map(function(v) { return v.velocity; }),
+                    borderColor: '#fff',
+                    backgroundColor: 'rgba(255,255,255,0.1)',
+                    tension: 0.1,
+                    fill: true,
+                }]
+            },
+            options: {
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+    }
+})();
+</script>
+{% endblock %}

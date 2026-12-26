@@ -1,0 +1,2 @@
+# Process job emails every 15 minutes
+*/15 * * * * cd /path/to/jobTracker && uv run python manage.py process_emails >> /var/log/jobtracker/email.log 2>&1

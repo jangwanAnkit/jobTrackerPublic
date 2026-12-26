@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}Kanban — JobTracker{% endblock %}
+
+{% block content %}
+<div class="kanban-board">
+    {% for status, col in columns.items %}
+    <div class="kanban-column" data-status="{{ status }}" id="col-{{ status }}">
+        <h2>{{ col.label }} ({{ col.jobs|length }})</h2>
+        <div class="kanban-cards" data-status="{{ status }}">
+            {% for job in col.jobs %}
+            {% include "jobs/partials/kanban_card.html" with job=job %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<div class="stats">
+    <div class="stat">
+        <div class="stat-label">APPLICATIONS</div>
+        <div class="stat-value">{{ total }}</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">RESPONSE RATE</div>
+        <div class="stat-value">{{ response_rate }}%</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">INTERVIEW RATE</div>
+        <div class="stat-value">{{ interview_rate }}%</div>
+    </div>
+    <div class="stat">
+        <div class="stat-label">GHOST RATE</div>
+        <div class="stat-value">{{ ghost_rate }}%</div>
+    </div>
+</div>
+
+<div class="charts">
+    <div class="chart-container">
+        <h3>APPLICATIONS / WEEK</h3>
+        <canvas id="weeklyChart"></canvas>
+    </div>
+    <div class="chart-container">
+        <h3>BY SOURCE</h3>
+        <canvas id="sourceChart"></canvas>
+    </div>
+</div>
+<script>
+    (function () {
+        function getCookie(name) {
+            let value = null;
+            document.cookie.split(';').forEach(function (c) {
+                c = c.trim();
+                if (c.startsWith(name + '=')) {
+                    value = decodeURIComponent(c.substring(name.length + 1));
+                }
+            });
+            return value;
+        }
+
+        document.querySelectorAll('.kanban-cards').forEach(function (cardsContainer) {
+            new Sortable(cardsContainer, {
+                group: 'kanban',
+                animation: 150,
+                draggable: '.kanban-card',
+                touchStartThreshold: 50,
+                forceFallback: true,
+                fallbackTolerance: 3,
+                scrollSensitivity: 80,
+                scrollSpeed: 10,
+                ghostClass: 'kanban-card-ghost',
+                chosenClass: 'kanban-card-chosen',
+                onEnd: function (evt) {
+                    var jobId = evt.item.dataset.jobId;
+                    var newStatus = evt.to.dataset.status;
+                    fetch('/api/jobs/' + jobId + '/', {
+                        method: 'PATCH',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': getCookie('csrftoken'),
+                        },
+                        body: JSON.stringify({ status: newStatus }),
+                    });
+                }
+            });
+        });
+    })();
+
+    // Analytics charts
+    var weeksData = {{ weeks_json| safe }};
+    var sourceData = {{ by_source_json| safe }};
+
+    new Chart(document.getElementById('weeklyChart'), {
+        type: 'bar',
+        data: {
+            labels: weeksData.map(function (w) { return w.label; }),
+            datasets: [{
+                data: weeksData.map(function (w) { return w.count; }),
+                backgroundColor: '#fff',
+            }]
+        },
+        options: {
+            plugins: { 
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        title: function(context) { return weeksData[context[0].dataIndex].tooltip; }
+                    }
+                }
+            },
+            scales: {
+                x: { grid: { display: false } },
+                y: { grid: { display: false }, ticks: { stepSize: 1 } }
+            }
+        }
+    });
+
+    new Chart(document.getElementById('sourceChart'), {
+        type: 'bar',
+        data: {
+            labels: sourceData.map(function (s) { return s.source__name || 'unknown'; }),
+            datasets: [{
+                data: sourceData.map(function (s) { return s.count; }),
+                backgroundColor: '#888',
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { grid: { display: false }, ticks: { stepSize: 1 } },
+                y: { grid: { display: false } }
+            }
+        }
+    });
+</script>
+{% endblock %}

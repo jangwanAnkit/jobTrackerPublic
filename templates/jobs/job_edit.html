@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Edit Job — JobTracker{% endblock %}
+{% block content %}
+<h1>EDIT JOB</h1>
+<form method="post" class="job-form">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="form-field">
+        <label for="{{ field.id_for_label }}">{{ field.label|upper }}</label>
+        {{ field }}
+    </div>
+    {% endfor %}
+    <button type="submit">UPDATE JOB</button>
+</form>
+{% endblock %}

@@ -1,0 +1,13 @@
+[Unit]
+Description=JobTracker Django Application
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/user/jobTracker
+ExecStart=/home/user/jobTracker/start.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

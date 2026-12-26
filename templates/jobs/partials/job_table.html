@@ -1,0 +1,24 @@
+<table class="job-table">
+    <thead>
+        <tr>
+            <th>TITLE</th>
+            <th>COMPANY</th>
+            <th>STATUS</th>
+            <th>SOURCE</th>
+            <th>PRIORITY</th>
+            <th>APPLIED</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for job in jobs %}
+        <tr>
+            <td data-label="Title" aria-label="Title"><a href="{% url 'job_detail' pk=job.pk %}">{{ job.title }}</a></td>
+            <td data-label="Company" aria-label="Company">{{ job.company }}</td>
+            <td data-label="Status" aria-label="Status"><span class="status status-{{ job.status }}">{{ job.get_status_display|upper }}</span></td>
+            <td data-label="Source" aria-label="Source">{{ job.source }}</td>
+            <td data-label="Priority" aria-label="Priority"><span class="priority-blocks" title="{{ job.priority }}/5">{% for i in "12345" %}{% if forloop.counter <= job.priority %}█{% else %}░{% endif %}{% endfor %}</span></td>
+            <td data-label="Applied" aria-label="Applied">{% if job.applied_at %}<time class="local-time-day" data-utc="{{ job.applied_at|date:'c' }}">{{ job.applied_at|date:"M d" }}</time>{% else %}—{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>

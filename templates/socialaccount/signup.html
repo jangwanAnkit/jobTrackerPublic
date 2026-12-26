@@ -1,0 +1,46 @@
+{% load static socialaccount %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up — JobTracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body>
+    <div class="login-container">
+        <h1>JOBTRACKER</h1>
+        <hr>
+        <p style="text-align:center; color:var(--muted); font-size:11px; margin-bottom:1rem;">
+            Sign up via {{ account.get_provider.name }}
+        </p>
+        {% if form.errors %}
+        <p style="text-align:center; color:var(--status-rejected); font-size:11px; margin-bottom:1rem;">
+            {{ form.non_field_errors.0 }}
+        </p>
+        {% endif %}
+        <p style="text-align:center; font-size:11px;">
+            Already have an account? <a href="{% url 'account_login' %}" style="color:var(--fg);">LOGIN</a>
+        </p>
+        <form method="post" action="{% url 'socialaccount_signup' %}"
+            style="display:flex; flex-direction:column; gap:0.75rem;">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-field">
+                {{ field.label_tag }}
+                {{ field }}
+            </div>
+            {% endfor %}
+            {{ redirect_field }}
+            <button type="submit" class="social-btn" style="color:#000">SIGN UP</button>
+        </form>
+        <p style="text-align:center; font-size:11px; margin-top:1rem;">
+            Already have an account: <a href="/accounts/login/" style="color:var(--muted);">/accounts/login/</a>
+        </p>
+    </div>
+</body>
+
+</html>

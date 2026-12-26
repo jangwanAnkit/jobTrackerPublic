@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="icon" type="image/svg+xml" href="{% static 'favicon.svg' %}">
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'apple-touch-icon.png' %}">
+    <link rel="manifest" href="{% static 'site.webmanifest' %}">
+    <meta name="theme-color" content="#000000">
+    <title>{% block title %}JobTracker{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    {% include "jobs/components/command-palette.html" %}
+    <nav>
+        <span class="brand">JOBTRACKER</span>
+        <button class="nav-toggle" aria-label="Toggle navigation">&#9776;</button>
+        <div class="nav-links">
+            <a href="{% url 'kanban' %}">KANBAN</a>
+            <a href="{% url 'job_list' %}">LIST</a>
+            <a href="{% url 'analytics' %}">ANALYTICS</a>
+            <a href="{% url 'job_create' %}">+ADD</a>
+            <form method="post" action="{% url 'account_logout' %}" class="nav-logout-form">
+                {% csrf_token %}
+                <button type="submit" class="link-button">LOGOUT</button>
+            </form>
+        </div>
+    </nav>
+
+    <button
+        id="fab"
+        onclick="window.commandPalette.open()"
+        aria-label="Chat with AI"
+        title="Chat with AI — add jobs, update status, query data"
+    >
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+        </svg>
+    </button>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+    <script>
+        Chart.defaults.color = '#888';
+        Chart.defaults.borderColor = '#333';
+        Chart.defaults.font.family = "'JetBrains Mono', monospace";
+        Chart.defaults.font.size = 11;
+
+        function updateLocalTimes() {
+            document.querySelectorAll('.local-time').forEach(el => {
+                if (el.dataset.utc) {
+                    const dt = new Date(el.dataset.utc);
+                    if (!isNaN(dt)) {
+                        const pad = (n) => n.toString().padStart(2, '0');
+                        el.textContent = `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+                    }
+                }
+            });
+            document.querySelectorAll('.local-time-day').forEach(el => {
+                if (el.dataset.utc) {
+                    const dt = new Date(el.dataset.utc);
+                    if (!isNaN(dt)) {
+                        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+                        el.textContent = `${months[dt.getMonth()]} ${dt.getDate().toString().padStart(2, '0')}`;
+                    }
+                }
+            });
+        }
+        updateLocalTimes();
+        document.body.addEventListener('htmx:afterSwap', function(evt) {
+            updateLocalTimes();
+        });
+
+        document.querySelector('.nav-toggle').addEventListener('click', function() {
+            document.querySelector('.nav-links').classList.toggle('open');
+        });
+
+        // Highlight active nav link
+        var currentPath = window.location.pathname;
+        document.querySelectorAll('.nav-links a').forEach(function(link) {
+            if (link.getAttribute('href') === currentPath || (currentPath === '/' && link.getAttribute('href') === '/')) {
+                link.classList.add('active');
+            }
+        });
+
+    </script>
+    <script src="{% static 'js/command-palette.js' %}"></script>
+</body>
+</html>
